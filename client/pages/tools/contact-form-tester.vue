@@ -15,12 +15,8 @@
         <p class="mt-2 text-sm text-(--opn-muted)">Log in to check a receipt for a published form you have access to.</p>
         <div class="mt-4 flex flex-wrap gap-3">
           <UButton to="/login" label="Log in to test your form" @click="rememberPage" />
-          <UButton variant="outline" color="neutral" :label="showExample ? 'Hide sample result' : 'Show sample result'" @click="showExample = !showExample" />
+          <UButton to="#example" variant="outline" color="neutral" label="See a completed test" />
         </div>
-        <dl v-if="showExample" class="mt-5 grid gap-3 rounded-lg border border-(--opn-line) bg-(--opn-paper) p-4 text-sm sm:grid-cols-2" aria-label="Example, no submission sent">
-          <div><dt class="text-(--opn-muted)">Example storage status</dt><dd class="mt-1 font-medium">Submission received</dd></div>
-          <div><dt class="text-(--opn-muted)">Example email status</dt><dd class="mt-1 font-medium">Accepted by mail transport</dd></div>
-        </dl>
       </section>
 
       <section v-else class="mt-8 rounded-xl border border-(--opn-line) bg-(--opn-surface) p-5 sm:p-7">
@@ -64,6 +60,17 @@
           </template>
         </div>
       </section>
+
+      <section id="example" class="mt-14 scroll-mt-20 border-t border-(--opn-line) pt-8" aria-labelledby="tester-example-title">
+        <h2 id="tester-example-title" class="opn-heading text-3xl font-semibold tracking-tight">A completed test</h2>
+        <p class="mt-2 max-w-2xl text-(--opn-muted)">
+          We submitted a sample inquiry from the studio’s preview site and checked its test ID in OpnForm. The record was stored, and the tester reported no email notification for that submission.
+        </p>
+        <div class="mt-5 grid gap-6 sm:grid-cols-2">
+          <AgentWorkflowScreenshot :screenshot="connectedFormScreenshot" />
+          <AgentWorkflowScreenshot :screenshot="verifiedSubmissionScreenshot" />
+        </div>
+      </section>
     </main>
     <OpenFormFooter :show-cta="false" />
   </div>
@@ -73,7 +80,9 @@
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { useClipboard } from '@vueuse/core'
 import { formsApi } from '~/api/forms'
+import AgentWorkflowScreenshot from '~/components/pages/AgentWorkflowScreenshot.vue'
 import { useFormsList } from '~/composables/query/forms/useFormsList'
+import { connectedFormScreenshot, verifiedSubmissionScreenshot } from '~/lib/agent-workflow-screenshots'
 
 definePageMeta({ name: 'tools-contact-form-tester' })
 useOpnSeoMeta({
@@ -84,7 +93,6 @@ useOpnSeoMeta({
 const { isAuthenticated } = useIsAuthenticated()
 const { currentId: workspaceId } = useCurrentWorkspace()
 const intendedPage = useCookie('intended_url')
-const showExample = ref(false)
 const formId = ref(null)
 const testId = ref('')
 const result = ref(null)

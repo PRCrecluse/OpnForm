@@ -2,6 +2,8 @@
 
 [For Agents](/for-agents) shows the MCP address for this instance and setup instructions for Codex, Claude Code, and Cursor. Connect over Streamable HTTP and authorize access to your workspace.
 
+To try a private draft before connecting an account, call `create_form_draft` and then `preview_form_draft`. The [MCP draft example](/mcp#example) shows the prompt, tools, and form preview for a studio inquiry.
+
 ## Connect your website form
 
 1. Use `list_forms` or `create_form_in_account` to select or save a form. Confirm before publishing with `publish_form`.
@@ -17,6 +19,8 @@
 3. Call `get_form_test_result` with the form ID and UUID. Recheck the same UUID while the result is pending. An accepted email means the sending transport accepted it. Delivered means the receiving mail server confirmed acceptance.
 
 The [Contact Form Tester](/tools/contact-form-tester) can generate a test UUID, open an owned form, or generate a prompt for testing a form on your own site.
+
+[See a completed test](/tools/contact-form-tester#example) with the preview site submission and its stored receipt.
 
 [Stored test submission demo screenshot](/img/pages/for-agents/verified-submission.webp)
 

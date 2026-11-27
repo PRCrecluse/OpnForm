@@ -55,27 +55,7 @@
           <article v-for="(workflow, index) in workflows" :key="workflow.title" class="flex min-w-0 flex-col rounded-xl border border-(--opn-line) bg-(--opn-surface) p-5">
             <h3 class="opn-heading text-lg font-semibold">{{ workflow.title }}</h3>
             <p class="mt-2 text-sm leading-relaxed text-(--opn-muted)">{{ workflow.description }}</p>
-            <figure class="mb-4 mt-4">
-              <a
-                :href="workflow.image"
-                :aria-label="`Open screenshot for ${workflow.title} in a new tab`"
-                target="_blank"
-                rel="noopener"
-                class="group relative block overflow-hidden rounded-lg border border-(--opn-line) bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                <img
-                  :src="workflow.image"
-                  :alt="workflow.imageAlt"
-                  width="960"
-                  height="600"
-                  loading="lazy"
-                  decoding="async"
-                  class="block aspect-[8/5] w-full object-contain"
-                >
-                <span aria-hidden="true" class="absolute end-2 top-2 grid size-7 place-items-center rounded-md border border-neutral-200 bg-white font-mono text-base font-semibold leading-none text-neutral-700 shadow-sm transition-colors group-hover:bg-neutral-100">↗</span>
-              </a>
-              <figcaption class="mt-2 text-xs leading-relaxed text-(--opn-muted)">{{ workflow.caption }}</figcaption>
-            </figure>
+            <AgentWorkflowScreenshot :screenshot="workflow.screenshot" class="my-4" />
             <div class="mt-auto">
               <ul class="mb-4 flex flex-wrap gap-2" aria-label="MCP tools">
                 <li v-for="tool in workflow.tools" :key="tool" class="min-w-0">
@@ -116,6 +96,8 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useClipboard } from '@vueuse/core'
 import { formsApi } from '~/api/forms'
+import AgentWorkflowScreenshot from '~/components/pages/AgentWorkflowScreenshot.vue'
+import { connectedFormScreenshot, verifiedSubmissionScreenshot } from '~/lib/agent-workflow-screenshots'
 
 useOpnSeoMeta({
   title: 'For Agents | Connect Codex, Claude Code & Cursor to OpnForm',
@@ -156,25 +138,24 @@ const workflows = [
     title: 'Connect an existing form',
     description: 'Publish or select an OpnForm form, map the fields from your repository, and keep the page you built.',
     tools: ['get_form_integration'],
-    image: '/img/pages/for-agents/connected-contact-form.webp',
-    imageAlt: 'The Studio Demo website shows a completed inquiry form and confirms that the inquiry was submitted.',
-    caption: 'The studio site submits an inquiry to OpnForm with its original design.',
+    screenshot: connectedFormScreenshot,
   },
   {
     title: 'Verify a test submission',
     description: 'Submit once from a preview build and look up exactly that record, including any recorded email status.',
     tools: ['get_form_test_result'],
-    image: '/img/pages/for-agents/verified-submission.webp',
-    imageAlt: 'Contact Form Tester shows the Studio contact form, its test ID, a stored submission, and email notification status.',
-    caption: 'The same inquiry appears in Contact Form Tester under its test ID.',
+    screenshot: verifiedSubmissionScreenshot,
   },
   {
     title: 'Collect preview feedback',
     description: 'Share a form that captures the preview page, build version, steps, and a screenshot. Read the feedback in your agent.',
     tools: ['create_preview_feedback_form', 'list_submissions'],
-    image: '/img/pages/for-agents/preview-feedback.webp',
-    imageAlt: 'A tester fills in the preview page, build version, and reproduction steps in OpnForm, with a screenshot attached.',
-    caption: 'A tester sends a preview report with the build, reproduction steps, and an attached screenshot.',
+    screenshot: {
+      label: 'the preview feedback form',
+      src: '/img/pages/for-agents/preview-feedback.webp',
+      alt: 'A tester fills in the preview page, build version, and reproduction steps in OpnForm, with a screenshot attached.',
+      caption: 'A tester sends a preview report with the build, reproduction steps, and an attached screenshot.',
+    },
   },
 ]
 

@@ -19,6 +19,12 @@ This file is a concise guide for AI assistants and search tools. Use it to under
 - Roadmap: https://feedback.opnform.com/roadmap
 - Community: https://discord.gg/YTSjU2a9TS
 
+## Agent workflows
+
+- [For Agents](/for-agents) · Connect an existing website form, verify a test submission, and collect preview feedback.
+- [Agent integration quickstart in Markdown](/for-agents.md) · MCP setup and tool sequence.
+- [Contact Form Tester](/tools/contact-form-tester) · Check receipt and recorded email delivery for an owned form.
+
 ## What OpnForm Is
 
 OpnForm is an open-source form builder with a managed cloud version available at https://opnform.com. The cloud version lets users build and publish online forms without hosting or maintaining infrastructure. It handles availability, updates, storage, security, and product operations so users can focus on collecting data and automating workflows.

@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\Forms\FormController;
 use App\Http\Controllers\Forms\FormStatsController;
 use App\Http\Controllers\Forms\FormSummaryController;
+use App\Http\Controllers\Forms\AgentFormsController;
 use App\Http\Controllers\Forms\FormSubmissionController;
 use App\Http\Controllers\Forms\Integration\FormIntegrationsController;
 use App\Http\Controllers\Forms\Integration\FormIntegrationsEventController;
@@ -248,6 +249,9 @@ Route::group(['middleware' => 'auth.multi'], function () {
 
         Route::prefix('forms')->name('forms.')->group(function () {
             Route::post('/', [FormController::class, 'store'])->name('store');
+            Route::get('/{formId}/agent-integration', [AgentFormsController::class, 'integration'])->whereNumber('formId')->name('agent-integration');
+            Route::get('/{formId}/agent-tests/{testId}', [AgentFormsController::class, 'test'])->whereNumber('formId')->name('agent-test');
+            Route::post('/agent-preview-feedback', [AgentFormsController::class, 'createFeedback'])->name('agent-preview-feedback');
             Route::post('/{form}/validate-definition', [FormController::class, 'validateDefinition'])->name('validate-definition');
             Route::post('/{form}/workspace/{workspace}', [FormController::class, 'updateWorkspace'])->name('workspace.update');
             Route::put('/{form}', [FormController::class, 'update'])->name('update');

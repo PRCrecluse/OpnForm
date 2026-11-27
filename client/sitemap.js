@@ -43,6 +43,16 @@ function getCloudMarketingUrls () {
       priority: 0.9
     },
     {
+      url: '/for-agents',
+      changefreq: 'monthly',
+      priority: 0.9
+    },
+    {
+      url: '/tools/contact-form-tester',
+      changefreq: 'monthly',
+      priority: 0.8
+    },
+    {
       url: '/self-hosted/license',
       changefreq: 'monthly',
       priority: 0.7

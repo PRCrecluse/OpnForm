@@ -5,6 +5,8 @@ import { toValue } from 'vue'
  */
 export function useFormSubmission(formConfig, form, attribution = null) {
 
+  const route = useRoute()
+
   /**
    * Prepares additional metadata for the submission payload.
    * Focuses only on metadata fields, not the form data itself.
@@ -32,6 +34,11 @@ export function useFormSubmission(formConfig, form, attribution = null) {
     // Add submission ID if provided (for editable submissions)
     if (options.submissionId) {
       metadata.submission_id = options.submissionId
+    }
+
+    const agentTestId = route.query._agent_test_id
+    if (typeof agentTestId === 'string' && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(agentTestId)) {
+      metadata.agent_test_id = agentTestId
     }
 
     const trackingParameters = toValue(attribution)

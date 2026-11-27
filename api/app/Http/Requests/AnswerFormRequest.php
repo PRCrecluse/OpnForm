@@ -147,6 +147,7 @@ class AnswerFormRequest extends FormRequest
 
         // Add rules for metadata fields
         $this->requestRules['completion_time'] = 'nullable|integer';
+        $this->requestRules['agent_test_id'] = 'nullable|uuid';
         $this->requestRules['submission_id'] = 'nullable|string';
         $this->requestRules['tracking_parameters'] = 'nullable|array:' . implode(',', SubmissionAttribution::PARAMETERS);
         $this->requestRules['tracking_parameters.*'] = 'nullable|string|max:' . SubmissionAttribution::MAX_VALUE_LENGTH;

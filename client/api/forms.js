@@ -38,6 +38,12 @@ export const formsApi = {
     answer: (slug, data, options) => apiService.post(`/forms/${slug}/answer`, data, options)
   },
 
+  agent: {
+    integration: (formId) => apiService.get(`/open/forms/${formId}/agent-integration`),
+    testResult: (formId, testId) => apiService.get(`/open/forms/${formId}/agent-tests/${testId}`),
+    createFeedback: (data) => apiService.post('/open/forms/agent-preview-feedback', data)
+  },
+
   // Form stats
   stats: (workspaceId, formId, options) => apiService.get(`/open/workspaces/${workspaceId}/form-stats/${formId}`, options),
   statsDetails: (workspaceId, formId, options) => apiService.get(`/open/workspaces/${workspaceId}/form-stats-details/${formId}`, options),

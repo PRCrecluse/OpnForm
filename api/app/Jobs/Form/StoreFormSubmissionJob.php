@@ -65,6 +65,7 @@ class StoreFormSubmissionJob implements ShouldQueue
     private bool $isClientProvidedSubmissionId = false;
     private ?string $submitterIp = null;
     private array $attribution = [];
+    private ?string $agentTestId = null;
     private array $storedMeta = [];
     private array $prefilledFileCopies = [];
 
@@ -114,6 +115,12 @@ class StoreFormSubmissionJob implements ShouldQueue
             $this->submissionData['tracking_parameters'] ?? null
         );
         unset($this->submissionData['tracking_parameters']);
+
+        $agentTestId = $this->submissionData['agent_test_id'] ?? null;
+        if (is_string($agentTestId) && Str::isUuid($agentTestId)) {
+            $this->agentTestId = strtolower($agentTestId);
+        }
+        unset($this->submissionData['agent_test_id']);
 
         if (isset($this->submissionData['completion_time'])) {
             $this->completionTime = $this->submissionData['completion_time'];
@@ -274,6 +281,12 @@ class StoreFormSubmissionJob implements ShouldQueue
 
             if ($this->prefilledFileCopies !== []) {
                 $existingMeta['prefilled_files'] = array_replace($existingMeta['prefilled_files'] ?? [], $this->prefilledFileCopies);
+                $metaChanged = true;
+            }
+
+            if ($this->agentTestId && !$this->isPartial
+                && ($isNewSubmission || $submission->getOriginal('status') === FormSubmission::STATUS_PARTIAL)) {
+                $existingMeta['agent_test_id'] = $this->agentTestId;
                 $metaChanged = true;
             }
 

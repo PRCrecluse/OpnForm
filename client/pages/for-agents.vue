@@ -48,17 +48,42 @@
         </div>
       </section>
 
-      <section class="mt-16 border-t border-(--opn-line) pt-9">
+      <section id="workflows" class="mt-16 scroll-mt-8 border-t border-(--opn-line) pt-9">
         <h2 class="opn-heading text-3xl font-semibold tracking-tight">Build, test, and collect feedback</h2>
+        <p class="mt-2 text-(--opn-muted)">Screenshots from a demo workspace using sample data.</p>
         <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <article v-for="(workflow, index) in workflows" :key="workflow.title" class="flex flex-col rounded-xl border border-(--opn-line) bg-(--opn-surface) p-5">
-            <Icon :name="workflow.icon" class="mb-4 size-5" />
+          <article v-for="(workflow, index) in workflows" :key="workflow.title" class="flex min-w-0 flex-col rounded-xl border border-(--opn-line) bg-(--opn-surface) p-5">
             <h3 class="opn-heading text-lg font-semibold">{{ workflow.title }}</h3>
-            <p class="mt-2 grow text-sm leading-relaxed text-(--opn-muted)">{{ workflow.description }}</p>
-            <p class="my-4 flex flex-wrap gap-2">
-              <code v-for="tool in workflow.tools" :key="tool" class="break-all rounded-md bg-(--opn-paper) px-2 py-1 text-xs">{{ tool }}</code>
-            </p>
-            <UButton color="neutral" variant="outline" class="self-start" icon="i-lucide-copy" :label="copied && copiedText === prompts[index] ? 'Copied' : 'Copy prompt'" @click="copy(prompts[index])" />
+            <p class="mt-2 text-sm leading-relaxed text-(--opn-muted)">{{ workflow.description }}</p>
+            <figure class="mb-4 mt-4">
+              <a
+                :href="workflow.image"
+                :aria-label="`Open screenshot for ${workflow.title} in a new tab`"
+                target="_blank"
+                rel="noopener"
+                class="group relative block overflow-hidden rounded-lg border border-(--opn-line) bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                <img
+                  :src="workflow.image"
+                  :alt="workflow.imageAlt"
+                  width="960"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                  class="block aspect-[8/5] w-full object-contain"
+                >
+                <span aria-hidden="true" class="absolute end-2 top-2 grid size-7 place-items-center rounded-md border border-neutral-200 bg-white font-mono text-base font-semibold leading-none text-neutral-700 shadow-sm transition-colors group-hover:bg-neutral-100">↗</span>
+              </a>
+              <figcaption class="mt-2 text-xs leading-relaxed text-(--opn-muted)">{{ workflow.caption }}</figcaption>
+            </figure>
+            <div class="mt-auto">
+              <ul class="mb-4 flex flex-wrap gap-2" aria-label="MCP tools">
+                <li v-for="tool in workflow.tools" :key="tool" class="min-w-0">
+                  <code class="block break-all rounded-md bg-(--opn-paper) px-2 py-1 text-xs">{{ tool }}</code>
+                </li>
+              </ul>
+              <UButton color="neutral" variant="outline" icon="i-lucide-copy" :label="copied && copiedText === prompts[index] ? 'Copied' : 'Copy prompt'" @click="copy(prompts[index])" />
+            </div>
           </article>
         </div>
         <div class="mt-5 flex flex-wrap items-center gap-3">
@@ -127,9 +152,30 @@ const prompts = [
   'Create a preview feedback draft in my OpnForm workspace. Show me the review link and confirm before publishing. Once testers respond, read the submissions for this form and use their preview URL, build version, reproduction steps, and screenshot to locate the relevant code.',
 ]
 const workflows = [
-  { title: 'Connect an existing form', icon: 'i-lucide-plug', description: 'Publish or select an OpnForm form, map the fields from your repository, and keep the page you built.', tools: ['get_form_integration'] },
-  { title: 'Verify a test submission', icon: 'i-lucide-list-checks', description: 'Submit once from a preview build and look up exactly that record, including any recorded email status.', tools: ['get_form_test_result'] },
-  { title: 'Collect preview feedback', icon: 'i-lucide-message-square', description: 'Share a form that captures the preview page, build version, steps, and a screenshot. Read the feedback in your agent.', tools: ['create_preview_feedback_form', 'list_submissions'] },
+  {
+    title: 'Connect an existing form',
+    description: 'Publish or select an OpnForm form, map the fields from your repository, and keep the page you built.',
+    tools: ['get_form_integration'],
+    image: '/img/pages/for-agents/connected-contact-form.webp',
+    imageAlt: 'The Studio Demo website shows a completed inquiry form and confirms that the inquiry was submitted.',
+    caption: 'The studio site submits an inquiry to OpnForm with its original design.',
+  },
+  {
+    title: 'Verify a test submission',
+    description: 'Submit once from a preview build and look up exactly that record, including any recorded email status.',
+    tools: ['get_form_test_result'],
+    image: '/img/pages/for-agents/verified-submission.webp',
+    imageAlt: 'Contact Form Tester shows the Studio contact form, its test ID, a stored submission, and email notification status.',
+    caption: 'The same inquiry appears in Contact Form Tester under its test ID.',
+  },
+  {
+    title: 'Collect preview feedback',
+    description: 'Share a form that captures the preview page, build version, steps, and a screenshot. Read the feedback in your agent.',
+    tools: ['create_preview_feedback_form', 'list_submissions'],
+    image: '/img/pages/for-agents/preview-feedback.webp',
+    imageAlt: 'A tester fills in the preview page, build version, and reproduction steps in OpnForm, with a screenshot attached.',
+    caption: 'A tester sends a preview report with the build, reproduction steps, and an attached screenshot.',
+  },
 ]
 
 const { copy, copied, text: copiedText } = useClipboard({ legacy: true })

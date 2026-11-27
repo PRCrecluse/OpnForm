@@ -81,17 +81,47 @@
             decoding="async"
           />
         </figure>
-        <div class="mx-auto max-w-3xl">
-          <article class="min-w-0 animate-fade-in-up animation-delay-200">
-            <nav v-if="slug === 'n8n'" aria-label="On this page" class="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-              <a href="#try-the-client-kickoff-workflow" class="underline">Try the client kickoff workflow</a>
-              <a href="#connect-a-live-collection" class="underline">Connect a live collection</a>
-              <a href="/integrations/n8n.md" class="underline">View as Markdown</a>
+        <div
+          class="mx-auto"
+          :class="isKickoffGuide ? 'max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:items-start lg:gap-10' : 'max-w-3xl'"
+        >
+          <aside v-if="isKickoffGuide" class="mb-6 lg:sticky lg:top-20 lg:order-2 lg:mb-0">
+            <nav aria-label="On this page" class="text-sm text-neutral-700">
+              <p class="mb-2 font-semibold text-neutral-950">On this page</p>
+              <ul class="flex flex-wrap gap-x-4 gap-y-2 lg:flex-col">
+                <li v-for="item in kickoffContents" :key="item.id">
+                  <a :href="`#${item.id}`" class="underline underline-offset-4">{{ item.text }}</a>
+                  <ul v-if="item.children?.length" class="mt-1 hidden space-y-1 pl-3 lg:block">
+                    <li v-for="child in item.children" :key="child.id">
+                      <a :href="`#${child.id}`" class="underline underline-offset-4">{{ child.text }}</a>
+                    </li>
+                  </ul>
+                </li>
+                <li><a :href="`${kickoffGuide.path}.md`" class="underline underline-offset-4">View as Markdown</a></li>
+              </ul>
             </nav>
-            <ContentRenderer
-              :value="integration"
-              class="integration-content"
+          </aside>
+          <article class="min-w-0 animate-fade-in-up animation-delay-200 lg:order-1">
+            <CollectionAgentPrompt
+              v-if="isKickoffGuide"
+              :prompt="collectionPrompt(kickoffGuide.prompt, kickoffCanonical)"
+              class="mb-8"
             />
+            <ContentRenderer :value="integration" class="integration-content" />
+            <template v-if="isKickoffGuide">
+              <section id="common-questions" class="mt-9 space-y-3 scroll-mt-24">
+                <h2 class="text-2xl font-semibold text-neutral-950">Common questions</h2>
+                <h3 :id="kickoffGuide.faq.id" class="scroll-mt-24 font-semibold text-neutral-950">{{ kickoffGuide.faq.question }}</h3>
+                <p class="text-neutral-700">{{ kickoffGuide.faq.answer }}</p>
+                <p class="text-sm text-neutral-700">
+                  Read the <NuxtLink to="/integrations/webhook" class="underline">Webhook integration guide</NuxtLink>
+                  or explore the <NuxtLink to="/integrations/make" class="underline">Make integration</NuxtLink>.
+                </p>
+              </section>
+              <UButton :to="kickoffGuide.actionPath" size="lg" class="mt-8" trailing-icon="i-heroicons-arrow-right">
+                {{ kickoffGuide.actionLabel }}
+              </UButton>
+            </template>
           </article>
         </div>
       </section>
@@ -159,6 +189,8 @@
 </template>
 
 <script setup>
+import CollectionAgentPrompt from '~/components/pages/collections/CollectionAgentPrompt.vue'
+import { collectionPrompt, kickoffGuide } from '~/lib/client-collection-tools'
 import { filterPublishedIntegrations, getIntegrationColorClasses, getOtherIntegrations, normalizeIntegration, sortIntegrations } from '~/lib/integrations.js'
 
 defineRouteRules({
@@ -168,6 +200,10 @@ defineRouteRules({
 const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? ''))
 const { isAuthenticated: authenticated } = useIsAuthenticated()
+const isKickoffGuide = computed(() => slug.value === 'n8n')
+const configuredUrl = useRuntimeConfig().public.appUrl
+const siteUrl = configuredUrl?.startsWith('http') ? configuredUrl : useRequestURL().origin
+const kickoffCanonical = new URL(kickoffGuide.path, siteUrl).href
 
 const { data: integration } = await useAsyncData(`integration-${slug.value}`, () => {
   return queryCollection('integrations')
@@ -187,6 +223,11 @@ const { data: allIntegrations } = await useAsyncData('integrations-related-list'
   })
 })
 
+const kickoffContents = computed(() => [
+  { id: 'agent-prompt', text: 'Agent prompt' },
+  ...(integration.value?.body?.toc?.links ?? []),
+  { id: 'common-questions', text: 'Common questions', children: [{ id: kickoffGuide.faq.id, text: kickoffGuide.faq.question }] },
+])
 const colorClasses = computed(() => getIntegrationColorClasses(integration.value?.color))
 const otherIntegrations = computed(() => getOtherIntegrations(integration.value, allIntegrations.value ?? []))
 
@@ -196,8 +237,8 @@ useOpnSeoMeta({
 })
 
 useHead(() => ({
-  link: slug.value === 'n8n'
-    ? [{ rel: 'alternate', type: 'text/markdown', href: '/integrations/n8n.md' }]
+  link: isKickoffGuide.value
+    ? [{ rel: 'alternate', type: 'text/markdown', href: `${kickoffCanonical}.md` }]
     : [],
 }))
 
@@ -219,6 +260,17 @@ const integrationSchema = computed(() => {
       { name: 'Integrations', path: '/integrations' },
       { name: integration.value.title, path: route.path },
     ]),
+    isKickoffGuide.value ? {
+      '@type': 'FAQPage',
+      '@id': `${kickoffCanonical}#common-questions`,
+      url: kickoffCanonical,
+      mainEntity: [{
+        '@type': 'Question',
+        '@id': `${kickoffCanonical}#${kickoffGuide.faq.id}`,
+        name: kickoffGuide.faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: kickoffGuide.faq.answer },
+      }],
+    } : null,
   ])
 })
 

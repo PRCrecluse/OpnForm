@@ -5,7 +5,7 @@
       <p class="mt-5 text-lg leading-relaxed text-(--opn-muted)">{{ tool.description }}</p>
     </header>
 
-    <VForm id="tool" form-class="mt-8 rounded-lg border border-(--opn-line) bg-(--opn-surface) p-5 sm:p-8" @submit.prevent="createCollection">
+    <VForm id="tool" form-class="mt-8 scroll-mt-24 rounded-lg border border-(--opn-line) bg-(--opn-surface) p-5 sm:p-8" @submit.prevent="createCollection">
       <div class="grid items-end gap-4 sm:grid-cols-2">
         <UFormField label="Project or request name" name="title" required>
           <UInput v-model="title" class="w-full" maxlength="120" required placeholder="e.g. Northstar website" />
@@ -43,7 +43,7 @@
         </UButton>
       </fieldset>
 
-      <details class="mt-7 rounded-md border border-(--opn-line) p-4">
+      <details v-if="remindersAvailable" class="mt-7 rounded-md border border-(--opn-line) p-4">
         <summary class="cursor-pointer font-medium">Add a deadline reminder</summary>
         <p class="mb-3 mt-2 text-sm text-(--opn-muted)">Enter both details to send one email if required items are missing at the deadline.</p>
         <div class="grid gap-4 sm:grid-cols-2">
@@ -68,6 +68,12 @@
     </VForm>
 
     <div class="mt-12 max-w-3xl space-y-7">
+      <nav aria-label="On this page" class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <a href="#tool" class="underline">{{ tool.actionLabel }}</a>
+        <a v-for="section in tool.sections" :key="section.id" :href="`#${section.id}`" class="underline">{{ section.title }}</a>
+        <a :href="`${tool.path}.md`" class="underline">View as Markdown</a>
+      </nav>
+      <CollectionAgentPrompt :prompt="collectionPrompt(tool.prompt, absoluteUrl.href)" />
       <section v-for="section in tool.sections" :id="section.id" :key="section.id" class="scroll-mt-24">
         <h2 class="opn-heading text-2xl font-semibold">{{ section.title }}</h2>
         <p class="mt-2 leading-relaxed text-(--opn-muted)">{{ section.text }}</p>
@@ -75,8 +81,8 @@
       <div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-(--opn-line) pt-5 text-sm">
         <NuxtLink :to="tool.next[0]" class="underline">{{ tool.next[1] }}</NuxtLink>
         <NuxtLink to="/integrations/n8n#try-the-client-kickoff-workflow" class="underline">Set up the n8n kickoff workflow</NuxtLink>
-        <a :href="`${tool.path}.md`" class="underline">View as Markdown</a>
       </div>
+      <UButton to="#tool" icon="i-heroicons-arrow-up">{{ tool.actionLabel }}</UButton>
     </div>
   </main>
 </template>
@@ -84,10 +90,11 @@
 <script setup>
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import VForm from '~/components/forms/core/VForm.vue'
+import CollectionAgentPrompt from '~/components/pages/collections/CollectionAgentPrompt.vue'
 import { clientCollectionsApi } from '~/api/client-collections'
 import { formsApi } from '~/api/forms'
 import { generateUUID } from '~/lib/utils.js'
-import { collectionTools, generateCollectionFields, projectTypes } from '~/lib/client-collection-tools'
+import { collectionPrompt, collectionTools, generateCollectionFields, projectTypes } from '~/lib/client-collection-tools'
 
 const props = defineProps({ mode: { type: String, required: true } })
 const tool = collectionTools[props.mode]
@@ -104,6 +111,7 @@ const recipient = ref('')
 const deadline = ref('')
 const error = ref('')
 const aiEnabled = computed(() => useFeatureFlag('ai_features'))
+const remindersAvailable = computed(() => useFeatureFlag('client_collections.email_reminders'))
 const projectDetails = ref('')
 const isSuggesting = ref(false)
 const aiMessage = ref('')
@@ -209,7 +217,7 @@ const { mutateAsync, isPending: isCreating } = useMutation({
 
 function createCollection() {
   error.value = ''
-  if (Boolean(recipient.value) !== Boolean(deadline.value)) {
+  if (remindersAvailable.value && Boolean(recipient.value) !== Boolean(deadline.value)) {
     error.value = 'Enter both a client email and a deadline to schedule a reminder.'
     return
   }
@@ -237,8 +245,8 @@ function createCollection() {
   return mutateAsync({
     request_id: requestId,
     title: title.value,
-    recipient_email: recipient.value || null,
-    due_at: deadline.value ? new Date(deadline.value).toISOString() : null,
+    recipient_email: remindersAvailable.value ? recipient.value || null : null,
+    due_at: remindersAvailable.value && deadline.value ? new Date(deadline.value).toISOString() : null,
     fields: fields.value.map(({ name, type, required, help }) => ({ name: name.trim(), type, required, help })),
   }).then(({ slug }) => {
     try { sessionStorage.removeItem(draftKey) } catch { /* Storage is optional. */ }

@@ -4,6 +4,8 @@ export const collectionTools = {
     title: 'Website Design Questionnaire Generator',
     description: 'Generate a client questionnaire for a new website, redesign, or online store. Preview the questions, edit them, and turn them into a private collection link.',
     primaryLabel: 'Create client collection',
+    actionLabel: 'Open the questionnaire generator',
+    prompt: 'Ask me whether the site is new, a redesign, or a store, and ask for the project goals. Draft a checklist of required and optional questions for copy, logos, photos, and references. Give me a reviewable questionnaire and point me to this tool to edit it and create the client link.',
     sections: [
       {
         id: 'how-it-works',
@@ -23,6 +25,8 @@ export const collectionTools = {
     title: 'No-Login File Collection Link',
     description: 'Create a private upload link for logos, photos, and other project files. Clients can upload in batches from their phone or computer without an account.',
     primaryLabel: 'Create file collection link',
+    actionLabel: 'Open the file collection tool',
+    prompt: 'Ask me for the project name, the files we need before kickoff, and any optional files. Return a checklist grouped into required and optional categories. Use this tool to prepare the link, and ask me before setting a recipient or deadline.',
     sections: [
       {
         id: 'how-it-works',
@@ -32,11 +36,30 @@ export const collectionTools = {
       {
         id: 'track-files',
         title: 'Track missing files',
-        text: 'Mark the file categories you need before kickoff as required. OpnForm shows what came in and what is missing. If you set a deadline and an email address, the reminder lists only the missing required items.',
+        text: 'Mark the file categories you need before kickoff as required. OpnForm shows what came in and what is missing. When email delivery is enabled, set a deadline and an email address to remind the client about the missing required items.',
       },
     ],
     next: ['/tools/website-design-questionnaire-generator', 'Generate a full website questionnaire'],
   },
+}
+
+export const collectionGuideIndex = '/client-materials.md'
+
+export const kickoffGuide = {
+  path: '/integrations/n8n',
+  title: 'n8n Integration',
+  actionLabel: 'Create a website design questionnaire',
+  actionPath: collectionTools.questionnaire.path,
+  prompt: 'Help me connect an OpnForm client collection to n8n. Ask whether I am testing the sample or connecting a real collection. For a sample, have me import and run the JSON without credentials. For a live collection, map kickoff_brief, dashboard_url, and collection_key, keep test and production URLs separate, and wait for my approval before enabling external delivery. Return the steps and a test checklist.',
+  faq: {
+    id: 'can-i-use-a-generic-webhook-instead',
+    question: 'Can I use a generic webhook instead?',
+    answer: "Yes. The sample uses OpnForm's Webhook Notification integration and n8n's Webhook node. Paste the receiving URL into OpnForm and capture a test payload before mapping fields.",
+  },
+}
+
+export function collectionPrompt(instructions, pageUrl) {
+  return `${instructions} Tool or reference page: ${pageUrl}`
 }
 
 export const projectTypes = [

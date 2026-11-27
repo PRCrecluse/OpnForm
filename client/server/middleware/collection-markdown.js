@@ -1,8 +1,10 @@
-import { appendResponseHeader, defineEventHandler, getHeader, getRequestURL, send, setResponseHeader } from 'h3'
-import { collectionTools } from '../../lib/client-collection-tools.js'
+import { appendResponseHeader, defineEventHandler, getHeader, getRequestURL, send } from 'h3'
+import { collectionGuideIndex, collectionPrompt, collectionTools, kickoffGuide } from '../../lib/client-collection-tools.js'
 import n8nContent from '../../content/integrations/n8n.md'
 
-const kickoffPath = '/integrations/n8n'
+const tools = Object.values(collectionTools)
+const kickoffDescription = n8nContent.match(/^summary: (.+)$/m)?.[1]
+const kickoffBody = n8nContent.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').trim()
 
 function prefersMarkdown(accept = '') {
   const weights = new Map()
@@ -22,37 +24,56 @@ export default defineEventHandler((event) => {
   if (event.method !== 'GET' && event.method !== 'HEAD') return
   const requestUrl = getRequestURL(event, { xForwardedHost: true })
   const path = requestUrl.pathname.replace(/\/$/, '')
+  const config = useRuntimeConfig(event)
+  const origin = config.public.appUrl?.startsWith('http') ? config.public.appUrl : requestUrl.origin
+  const absolute = (relativePath) => new URL(relativePath, origin).href
+
+  if (path === '/robots.txt') {
+    return send(event, `User-agent: *\nDisallow:\nSitemap: ${new URL('/sitemap.xml', requestUrl).href}\n`, 'text/plain; charset=utf-8')
+  }
+  if (path === collectionGuideIndex) {
+    const guides = config.public.selfHosted ? tools : [...tools, kickoffGuide]
+    const markdown = ['# Client materials and kickoff', '', ...guides.map(
+      guide => `- [${guide.title}](${new URL(`${guide.path}.md`, requestUrl).href})`,
+    )].join('\n')
+    return send(event, `${markdown}\n`, 'text/markdown; charset=utf-8')
+  }
+
   const explicit = path.endsWith('.md')
   const pagePath = explicit ? path.slice(0, -3) : path
-  const tool = Object.values(collectionTools).find(candidate => candidate.path === pagePath)
-  if (!tool && pagePath !== kickoffPath) return
+  const tool = tools.find(candidate => candidate.path === pagePath)
+  if (!tool && (pagePath !== kickoffGuide.path || config.public.selfHosted)) return
 
-  const config = useRuntimeConfig(event)
-  if (pagePath === kickoffPath && config.public.selfHosted) return
-  const configured = config.public.appUrl
-  const canonical = new URL(pagePath, configured?.startsWith('http') ? configured : requestUrl.origin)
-  const alternate = `${canonical.href}.md`
+  const canonical = absolute(pagePath)
+  const alternate = `${canonical}.md`
   const markdown = explicit || prefersMarkdown(getHeader(event, 'accept'))
 
   appendResponseHeader(event, 'vary', 'Accept')
   appendResponseHeader(event, 'link', markdown
-    ? `<${canonical.href}>; rel="canonical"`
+    ? `<${canonical}>; rel="canonical"`
     : `<${alternate}>; rel="alternate"; type="text/markdown"`)
   if (!markdown) return
 
-  const absolute = (path) => new URL(path, canonical).href
+  const prompt = (instructions) => `## Agent prompt\n\n${collectionPrompt(instructions, canonical)}`
   const body = tool
     ? [
       `# ${tool.title}`,
       tool.description,
-      `[Open the tool](${canonical.href}#tool)`,
+      prompt(tool.prompt),
       ...tool.sections.map(section => `## ${section.title}\n\n${section.text}`),
       `[${tool.next[1]}](${absolute(tool.next[0])})`,
-      `[Set up the n8n kickoff workflow](${absolute(kickoffPath)}#try-the-client-kickoff-workflow)`,
+      `[Set up the n8n kickoff workflow](${absolute(kickoffGuide.path)}#try-the-client-kickoff-workflow)`,
+      `[${tool.actionLabel}](${canonical}#tool)`,
     ].join('\n\n')
-    : '# n8n Integration\n\n' + n8nContent.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').trim()
-      .replace(/\]\((\/[^)]+)\)/g, (_, path) => `](${absolute(path)})`)
+    : [
+      `# ${kickoffGuide.title}`,
+      kickoffDescription,
+      prompt(kickoffGuide.prompt),
+      kickoffBody.replace(/\]\((\/[^)]+)\)/g, (_, link) => `](${absolute(link)})`),
+      `## Common questions\n\n### ${kickoffGuide.faq.question}\n\n${kickoffGuide.faq.answer}`,
+      `Read the [Webhook integration guide](${absolute('/integrations/webhook')}) or explore the [Make integration](${absolute('/integrations/make')}).`,
+      `[${kickoffGuide.actionLabel}](${absolute(kickoffGuide.actionPath)})`,
+    ].join('\n\n')
 
-  setResponseHeader(event, 'content-type', 'text/markdown; charset=utf-8')
-  return send(event, `${body}\n\nCanonical URL: ${canonical.href}\n`, 'text/markdown; charset=utf-8')
+  return send(event, `${body}\n\nCanonical URL: ${canonical}\n`, 'text/markdown; charset=utf-8')
 })

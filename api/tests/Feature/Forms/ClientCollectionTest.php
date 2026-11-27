@@ -119,7 +119,21 @@ it('resumes named files and answers with the same link and completes the kickoff
         ->and($message['accessory']['url'])->toBe($submission->meta['kickoff_brief']['dashboard_url']);
 });
 
+it('rejects scheduling a deadline when the mailer only captures messages locally', function () {
+    config(['mail.default' => 'array']);
+    $user = $this->actingAsUser();
+    $workspace = $this->createUserWorkspace($user);
+
+    $this->postJson(route('open.workspaces.client-collections.store', $workspace), clientCollectionDefinition([
+        'recipient_email' => 'client@example.test',
+        'due_at' => now()->addHour()->toIso8601String(),
+    ]))->assertUnprocessable()->assertJsonValidationErrors(['recipient_email', 'due_at']);
+    expect(ClientCollection::count())->toBe(0);
+});
+
 it('sends one deadline reminder that names only missing required items', function () {
+    Mail::fake();
+    config(['mail.default' => 'smtp']);
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);
     $this->postJson(route('open.workspaces.client-collections.store', $workspace), clientCollectionDefinition([

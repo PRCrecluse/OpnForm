@@ -17,6 +17,10 @@ class SendClientCollectionReminders extends Command
 
     public function handle(ClientCollectionService $collections): int
     {
+        if (!ClientCollectionService::emailRemindersAvailable()) {
+            return self::SUCCESS;
+        }
+
         $hasFailures = false;
         ClientCollection::query()->whereNull('completed_at')->whereNull('reminded_at')
             ->where('due_at', '<=', now())->whereNotNull('recipient_email')

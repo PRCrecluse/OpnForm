@@ -60,6 +60,7 @@ it('returns feature flags', function () {
 
 it('caches feature flags', function () {
     // Arrange
+    Config::set('mail.default', 'array');
     Cache::shouldReceive('remember')
         ->once()
         ->withArgs(function ($key, $ttl, $callback) {
@@ -72,5 +73,8 @@ it('caches feature flags', function () {
     $response = $controller->index();
 
     // Assert
-    $this->assertEquals(['some' => 'data'], $response->getData(true));
+    $this->assertEquals([
+        'some' => 'data',
+        'client_collections' => ['email_reminders' => false],
+    ], $response->getData(true));
 });

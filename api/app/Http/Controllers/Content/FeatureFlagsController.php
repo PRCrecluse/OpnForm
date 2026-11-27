@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Content;
 use App\Http\Controllers\Controller;
 use App\Service\Billing\PlanTier;
 use App\Service\BillingHelper;
+use App\Service\Forms\ClientCollectionService;
 use App\Service\License\LicenseService;
 use Illuminate\Support\Facades\Cache;
 
@@ -57,7 +58,11 @@ class FeatureFlagsController extends Controller
             ];
         });
 
-        return response()->json($featureFlags);
+        return response()->json($featureFlags + [
+            'client_collections' => [
+                'email_reminders' => ClientCollectionService::emailRemindersAvailable(),
+            ],
+        ]);
     }
 
     private function getCheckoutPlans(): array

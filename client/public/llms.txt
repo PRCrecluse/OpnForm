@@ -94,9 +94,7 @@ Useful resources:
 
 ## Client Materials and Kickoff
 
-- [Website design questionnaire generator](/tools/website-design-questionnaire-generator.md)
-- [Private no-login file collection](/tools/file-collection-link.md)
-- [n8n kickoff workflow](/integrations/n8n.md)
+- [Client materials and kickoff guide index](/client-materials.md)
 
 ## API
 

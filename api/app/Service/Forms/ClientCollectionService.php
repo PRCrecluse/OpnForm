@@ -25,6 +25,13 @@ class ClientCollectionService
     {
     }
 
+    public static function emailRemindersAvailable(): bool
+    {
+        $transport = config('mail.mailers.' . config('mail.default') . '.transport');
+
+        return is_string($transport) && !in_array($transport, ['array', 'log'], true);
+    }
+
     public function create(Workspace $workspace, User $user, array $data): ClientCollection
     {
         return DB::transaction(function () use ($workspace, $user, $data) {

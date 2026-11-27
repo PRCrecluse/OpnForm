@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import templateIndustries from './data/forms/templates/industries.json'
 import templateTypes from './data/forms/templates/types.json'
+import { collectionTools } from './lib/client-collection-tools.js'
 import { selfHostedMarketingPaths } from './lib/self-hosted-public.js'
 
 const isSelfHostedBuild = process.env.SELF_HOSTED === 'true'
@@ -12,6 +13,8 @@ export default {
     '/subscriptions/**',
     '/templates/my-templates',
     '/setup',
+    '/collect',
+    '/tools/**.md',
     '/self-hosted/checkout/**',
     ...(isSelfHostedBuild ? ['/', ...selfHostedMarketingPaths, '/integrations/**', /^\/opnform-vs-/, '/privacy-policy', '/terms-conditions', '/report-abuse'] : []),
   ],
@@ -25,6 +28,7 @@ export default {
   ],
   urls: async () => {
     return [
+      ...Object.values(collectionTools).map(tool => ({ url: tool.path, changefreq: 'monthly' })),
       ...getTemplateIndustriesUrls(),
       ...getTemplateTypesUrls(),
       ...getCloudMarketingUrls(),

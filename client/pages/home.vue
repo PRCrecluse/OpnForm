@@ -6,15 +6,26 @@
   >
     <header class="mb-6 flex flex-wrap items-center justify-between gap-4 sm:mb-8">
       <h1 class="opn-heading text-4xl font-semibold text-(--opn-ink) sm:text-5xl">Forms</h1>
-      <TrackClick name="home_top_bar_create_form_click">
+      <div v-if="!workspace?.is_readonly" class="flex flex-wrap gap-2">
         <UButton
-          v-if="!workspace?.is_readonly"
-          icon="i-heroicons-plus"
-          label="Create Form"
+          to="/tools/website-design-questionnaire-generator"
+          icon="i-heroicons-clipboard-document-list"
+          color="neutral"
+          variant="outline"
           size="lg"
-          :to="{ name: 'forms-create' }"
-        />
-      </TrackClick>
+        >
+          Create client collection
+        </UButton>
+        <TrackClick name="home_top_bar_create_form_click">
+          <UButton
+            v-if="!workspace?.is_readonly"
+            icon="i-heroicons-plus"
+            label="Create Form"
+            size="lg"
+            :to="{ name: 'forms-create' }"
+          />
+        </TrackClick>
+      </div>
     </header>
 
     <div>

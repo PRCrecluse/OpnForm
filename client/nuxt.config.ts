@@ -23,6 +23,7 @@ export default defineNuxtConfig({
       '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
       '/_nuxt/builds/latest.json': { headers: { 'cache-control': 'no-store' } },
       '/fonts/**': { headers: { 'cache-control': 'public, max-age=3600' } },
+      '/collect': { headers: { 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'no-store' } },
       '/img/**': { headers: { 'cache-control': 'public, max-age=3600' } },
   },
   content: {

@@ -19,6 +19,7 @@
           :color="copySuccess ? 'success' : 'primary'"
           :icon="copySuccess ? 'i-heroicons-check' : 'i-heroicons-clipboard-document'"
           class="w-full"
+          :aria-label="copySuccess ? 'Copied' : label"
           data-testid="copy-content-button"
           @click.prevent="copyToClipboard"
         >
@@ -30,6 +31,7 @@
         :color="copySuccess ? 'success' : 'primary'"
         :icon="copySuccess ? 'i-heroicons-check' : 'i-heroicons-clipboard-document'"
         class="w-full"
+        :aria-label="copySuccess ? 'Copied' : label"
         data-testid="copy-content-button"
         @click.prevent="copyToClipboard"
       >

@@ -26,6 +26,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('forms:database-cleanup')->hourly()->withoutOverlapping();
         $schedule->command('forms:purge-expired-submissions')->hourly()->withoutOverlapping();
         $schedule->command('forms:retry-pending-submission-file-deletions')->everyFifteenMinutes()->withoutOverlapping();
+        $schedule->command('forms:send-client-collection-reminders')->everyFifteenMinutes()->withoutOverlapping();
         $schedule->command('forms:integration-events-cleanup')->daily();
         $schedule->command('agent-drafts:purge-expired')->hourly()->withoutOverlapping();
         if (config('app.self_hosted')) {

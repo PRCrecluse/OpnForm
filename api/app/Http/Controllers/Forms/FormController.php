@@ -68,6 +68,7 @@ class FormController extends Controller
                 'updated_at',
             ])
             ->with(['workspace'])
+            ->withExists('clientCollection')
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->paginate($perPage)

@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\UserController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\Forms\ClientCollectionController;
 use App\Http\Controllers\Forms\FormController;
 use App\Http\Controllers\Forms\FormStatsController;
 use App\Http\Controllers\Forms\FormSummaryController;
@@ -216,6 +217,7 @@ Route::group(['middleware' => 'auth.multi'], function () {
                     '/forms',
                     [FormController::class, 'index']
                 )->name('forms.index');
+                Route::post('/client-collections', [ClientCollectionController::class, 'store'])->name('client-collections.store');
                 Route::get('/custom-domains/verification', [WorkspaceController::class, 'customDomainVerification'])->name('custom-domain-verification');
                 Route::put('/custom-domains', [WorkspaceController::class, 'saveCustomDomain'])->name('save-custom-domains');
                 Route::put('/email-settings', [WorkspaceController::class, 'saveEmailSettings'])->name('save-email-settings');
@@ -248,6 +250,7 @@ Route::group(['middleware' => 'auth.multi'], function () {
 
         Route::prefix('forms')->name('forms.')->group(function () {
             Route::post('/', [FormController::class, 'store'])->name('store');
+            Route::get('/{form}/client-collection', [ClientCollectionController::class, 'dashboard'])->name('client-collection.show');
             Route::post('/{form}/validate-definition', [FormController::class, 'validateDefinition'])->name('validate-definition');
             Route::post('/{form}/workspace/{workspace}', [FormController::class, 'updateWorkspace'])->name('workspace.update');
             Route::put('/{form}', [FormController::class, 'update'])->name('update');
@@ -488,6 +491,11 @@ Route::prefix('auth')->name('sso.')->group(function () {
     // settings, it validates a single-use state and verifier before exchanging
     // the authorization code, so it must not share the smaller bucket above.
     Route::get('/{slug}/callback', [\App\Http\Controllers\Auth\SsoController::class, 'callback'])->name('callback');
+});
+
+Route::prefix('client-collection')->name('client-collection.')->middleware('throttle:60,1')->group(function () {
+    Route::post('/status', [ClientCollectionController::class, 'show'])->name('status');
+    Route::post('/save', [ClientCollectionController::class, 'save'])->name('save');
 });
 
 /*

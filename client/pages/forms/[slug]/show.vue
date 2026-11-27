@@ -66,7 +66,7 @@
                 </div>
                 
                 <!-- Action Buttons -->
-                <div class="flex gap-2">
+                <div v-if="!form.is_client_collection" class="flex gap-2">
                   <UButton
                     v-if="form.visibility === 'draft'"
                     color="neutral"

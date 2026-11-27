@@ -51,7 +51,7 @@
 
     <!-- Link overlay covering entire card -->
     <NuxtLink
-      :to="{name:'forms-slug-show-submissions', params: {slug:form.slug}}"
+      :to="{name: form.is_client_collection ? 'forms-slug-show-share' : 'forms-slug-show-submissions', params: {slug:form.slug}}"
       :aria-label="`Manage ${form.title}`"
       class="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--opn-ink)"
     />

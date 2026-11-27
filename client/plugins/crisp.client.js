@@ -9,7 +9,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   }
 
   const currentRoute = useRoute()
-  const isPublicFormPage = () => currentRoute.name === 'forms-slug'
+  const isPublicFormPage = (name) => ['forms-slug', 'collect'].includes(name)
 
   // Initialize Crisp SDK and set up event listeners
   let crispPromise = null
@@ -39,12 +39,12 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.provide('ensureCrisp', initCrisp)
 
   // If not on public form page, initialize immediately
-  if (!isPublicFormPage()) {
+  if (!isPublicFormPage(currentRoute.name)) {
     initCrisp()
   } else {
     // Lazy init: wait for navigation away from public form page
     const unwatch = router.afterEach((to) => {
-      if (to.name !== 'forms-slug') {
+      if (!isPublicFormPage(to.name)) {
         initCrisp()
         unwatch() // Stop watching after initialization
       }

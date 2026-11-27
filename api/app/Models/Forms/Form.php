@@ -15,9 +15,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 use Stevebauman\Purify\Facades\Purify;
@@ -413,6 +415,16 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
         return $this->belongsTo(User::class, 'creator_id');
     }
 
+    public function isClientCollection(): bool
+    {
+        return $this->client_collection_exists ?? $this->clientCollection()->exists();
+    }
+
+    public function clientCollection(): HasOne
+    {
+        return $this->hasOne(ClientCollection::class);
+    }
+
     public function submissions()
     {
         return $this->hasMany(FormSubmission::class);
@@ -468,6 +480,16 @@ class Form extends Model implements CachableAttributes, VersionableNestedDiff
 
     public static function booted(): void
     {
+        static::updating(function (Form $form) {
+            if ($form->getOriginal('visibility') === 'draft'
+                && $form->isDirty(['visibility', 'properties'])
+                && $form->isClientCollection()) {
+                throw ValidationException::withMessages([
+                    'properties' => 'Client collections stay private and use the questions set when the link was created.',
+                ]);
+            }
+        });
+
         static::deleting(function (Form $form) {
             $form->integrations()
                 ->lazyById()

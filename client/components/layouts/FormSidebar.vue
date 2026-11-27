@@ -149,7 +149,7 @@ const formNavigationItems = computed(() => [
       active: isActiveRoute('forms-slug-show-summary')
     }),
     createNavItem({
-      label: 'Share',
+      label: props.form?.is_client_collection ? 'Client collection' : 'Share',
       icon: 'i-heroicons-share',
       to: { name: 'forms-slug-show-share', params: { slug: props.form?.slug } },
       active: isActiveRoute('forms-slug-show-share')

@@ -1,6 +1,18 @@
 <template>
   <PageContainer spacing="sm">
+    <template v-if="form.is_client_collection">
+      <CollectionDashboard
+        v-if="collectionResponse?.collection"
+        :collection="collectionResponse.collection"
+        :slug="form.slug"
+        :refreshing="isFetching"
+        @refresh="refetch()"
+      />
+      <UAlert v-else-if="isError" color="error" description="Could not load the collection. Reload the page to retry." />
+      <USkeleton v-else class="h-36 w-full" />
+    </template>
     <PageSection
+      v-else
       title="Share"
       description="Share your form and embed it on your website."
     >
@@ -106,11 +118,14 @@
         </div>
       </DashboardPanel>
     </PageSection>
-    <GithubStarPrompt :form-slug="form.slug" />
+    <GithubStarPrompt v-if="!form.is_client_collection" :form-slug="form.slug" />
   </PageContainer>
 </template>
 
 <script setup>
+import { useQuery } from '@tanstack/vue-query'
+import { clientCollectionsApi } from '~/api/client-collections'
+import CollectionDashboard from '~/components/pages/collections/CollectionDashboard.vue'
 import GithubStarPrompt from "~/components/pages/forms/show/GithubStarPrompt.vue"
 import PageContainer from "~/components/dashboard/PageContainer.vue"
 import PageSection from "~/components/dashboard/PageSection.vue"
@@ -133,6 +148,14 @@ definePageMeta({
 
 useOpnSeoMeta({
   title: props.form ? "Share Form - " + props.form.title : "Share Form",
+})
+
+const nuxt = useNuxtApp()
+const { data: collectionResponse, isFetching, isError, refetch } = useQuery({
+  queryKey: computed(() => ['client-collections', props.form.id]),
+  enabled: computed(() => Boolean(props.form.is_client_collection)),
+  queryFn: () => nuxt.runWithContext(() => clientCollectionsApi.dashboard(props.form.id)),
+  refetchInterval: 30000,
 })
 
 const shareFormConfig = ref({

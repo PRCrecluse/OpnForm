@@ -6,11 +6,12 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const route = useRoute()
   const isIframe = useIsIframe()
-  const isPublicFormPage = route.name === 'forms-slug'
+  const isPublicFormPage = ['forms-slug', 'collect'].includes(route.name)
   
   nuxtApp.vueApp.use(createGtm({
     ...config.public.gtm,
     vueRouter: useRouter(),
+    ignoredViews: ['collect'],
   }))
   const gtm = useGtm()
 

@@ -7,6 +7,7 @@ use App\Open\MentionParser;
 use App\Service\Forms\FormSubmissionFormatter;
 use App\Service\Forms\SubmissionUrlService;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 
 class SlackIntegration extends AbstractIntegrationHandler
 {
@@ -38,6 +39,10 @@ class SlackIntegration extends AbstractIntegrationHandler
     protected function getWebhookData(): array
     {
         $settings = (array) $this->integrationData ?? [];
+
+        if ($brief = $this->submissionMeta['kickoff_brief'] ?? null) {
+            return $this->kickoffMessage($brief, (bool) Arr::get($settings, 'include_submission_data', true));
+        }
 
         $externalLinks = [];
         if (Arr::get($settings, 'link_open_form', true)) {
@@ -117,6 +122,32 @@ class SlackIntegration extends AbstractIntegrationHandler
 
         return [
             'blocks' => $blocks,
+        ];
+    }
+
+    private function kickoffMessage(array $brief, bool $includeData): array
+    {
+        $title = 'Kickoff brief ready: ' . $brief['project'];
+        $answers = array_map(fn (array $answer): string => $answer['label'] . ': '
+            . (is_array($answer['value']) ? implode(', ', $answer['value']) : $answer['value']), $brief['answers']);
+        $summary = Str::limit(implode("\n", array_filter([$title, $includeData ? implode("\n", $answers) : null])), 2800);
+
+        return [
+            'text' => $this->escapeSlackMrkdwnText($title),
+            'unfurl_links' => false,
+            'unfurl_media' => false,
+            'blocks' => [
+                [
+                    'type' => 'section',
+                    'text' => ['type' => 'plain_text', 'text' => $summary],
+                    'accessory' => [
+                        'type' => 'button',
+                        'action_id' => 'open_kickoff_brief',
+                        'text' => ['type' => 'plain_text', 'text' => 'Open full brief'],
+                        'url' => $brief['dashboard_url'],
+                    ],
+                ],
+            ],
         ];
     }
 

@@ -97,6 +97,19 @@ const duplicateFormMutation = duplicate()
 const { emitFormDeleted } = useEditorEmbedBridge()
 
 const items = computed(() => {
+  if (props.form.is_client_collection) {
+    return [[{
+      label: 'Manage collection',
+      icon: 'i-heroicons-clipboard-document-list',
+      to: { name: 'forms-slug-show-share', params: { slug: props.form.slug } },
+    }, ...workspace.value?.is_readonly ? [] : [{
+      label: 'Delete collection',
+      icon: 'i-heroicons-trash-20-solid',
+      color: 'error',
+      onClick: () => { showDeleteFormModal.value = true },
+    }]]]
+  }
+
   return [
     [
       ...props.isMainPage ? [{

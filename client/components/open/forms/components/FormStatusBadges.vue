@@ -4,7 +4,10 @@
     class="flex items-center flex-wrap gap-1"
   >
     <!-- Draft Badge -->
-    <UTooltip v-if="form.visibility === 'draft'" text="Not publicly accessible">
+    <UBadge v-if="form.is_client_collection" color="neutral" variant="subtle" icon="i-heroicons-lock-closed" :size="size">
+      Client collection
+    </UBadge>
+    <UTooltip v-else-if="form.visibility === 'draft'" text="Not publicly accessible">
       <UBadge
         color="warning"
         variant="subtle"

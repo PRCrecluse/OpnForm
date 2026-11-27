@@ -1,0 +1,100 @@
+{
+  "name": "OpnForm client kickoff",
+  "nodes": [
+    {
+      "id": "2bb32078-8e34-4d9b-8aca-8463c9982d9c",
+      "name": "Run sample",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "aee59b6e-5ee6-4a5d-9b57-b043c2c1715e",
+      "name": "Sample kickoff",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Fictional example. Execute this branch without credentials or network calls.\nreturn [{ json: {\n  \"form_id\": 123,\n  \"form_slug\": \"northstar-website-demo\",\n  \"submission_id\": 456,\n  \"kickoff_brief\": {\n    \"project\": \"Northstar website\",\n    \"completed_at\": \"2026-11-27T18:00:00Z\",\n    \"dashboard_url\": \"https://example.com/forms/northstar-website-demo/show/share\",\n    \"answers\": [\n      {\n        \"label\": \"Business and website goals\",\n        \"type\": \"text\",\n        \"value\": \"Get more design consultations.\"\n      },\n      {\n        \"label\": \"Logo files\",\n        \"type\": \"files\",\n        \"value\": [\n          \"northstar.svg\"\n        ]\n      }\n    ]\n  },\n  \"data\": {}\n} }];"
+      }
+    },
+    {
+      "id": "d497050d-b071-4fca-85b2-fb7e2fe0aaf6",
+      "name": "OpnForm kickoff webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "opnform-client-kickoff",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "9c28250a-22fc-48e5-9192-dbd191c65f20"
+    },
+    {
+      "id": "6dbc858d-7e04-4066-834a-6d20bce185b2",
+      "name": "Build kickoff handoff",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const incoming = $input.first().json;\nconst event = incoming.body ?? incoming;\nconst brief = event.kickoff_brief;\nif (!event.form_id || !event.submission_id || !brief?.project || !Array.isArray(brief.answers)) {\n  throw new Error('Expected an OpnForm client collection completion with kickoff_brief.');\n}\n\nconst fields = brief.answers.map(({ label, value }) => (\n  label + ': ' + (Array.isArray(value) ? value.join(', ') : value)\n));\nreturn [{\n  json: {\n    collection_key: String(event.form_id) + ':' + String(event.submission_id),\n    project: brief.project,\n    completed_at: brief.completed_at,\n    dashboard_url: brief.dashboard_url,\n    brief: brief.answers,\n    message: ['Kickoff brief ready for ' + brief.project, ...fields, brief.dashboard_url].join('\\n'),\n  },\n}];"
+      }
+    }
+  ],
+  "connections": {
+    "Run sample": {
+      "main": [
+        [
+          {
+            "node": "Sample kickoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample kickoff": {
+      "main": [
+        [
+          {
+            "node": "Build kickoff handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpnForm kickoff webhook": {
+      "main": [
+        [
+          {
+            "node": "Build kickoff handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

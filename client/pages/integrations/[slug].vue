@@ -83,6 +83,11 @@
         </figure>
         <div class="mx-auto max-w-3xl">
           <article class="min-w-0 animate-fade-in-up animation-delay-200">
+            <nav v-if="slug === 'n8n'" aria-label="On this page" class="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+              <a href="#try-the-client-kickoff-workflow" class="underline">Try the client kickoff workflow</a>
+              <a href="#connect-a-live-collection" class="underline">Connect a live collection</a>
+              <a href="/integrations/n8n.md" class="underline">View as Markdown</a>
+            </nav>
             <ContentRenderer
               :value="integration"
               class="integration-content"
@@ -189,6 +194,12 @@ useOpnSeoMeta({
   title: () => integration.value?.seoTitle ?? integration.value?.title ?? 'Integrations',
   description: () => integration.value?.seoDescription ?? integration.value?.summary ?? 'Connect OpnForm with your existing tools and workflows.',
 })
+
+useHead(() => ({
+  link: slug.value === 'n8n'
+    ? [{ rel: 'alternate', type: 'text/markdown', href: '/integrations/n8n.md' }]
+    : [],
+}))
 
 const integrationSchema = computed(() => {
   if (!integration.value) return null

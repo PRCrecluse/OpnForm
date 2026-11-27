@@ -58,6 +58,10 @@ class StoreFormSubmissionJob implements ShouldQueue
      */
     public bool $allowCompletedUpdate = false;
 
+    public bool $dispatchSubmissionEvent = true;
+
+    public bool $preserveTemporaryFiles = false;
+
     private ?float $submittedAt = null;
     private ?array $formData = null;
     private ?int $completionTime = null;
@@ -92,7 +96,7 @@ class StoreFormSubmissionJob implements ShouldQueue
         $this->addHiddenPrefills($this->formData);
         $this->storeSubmission($this->formData);
         $this->formData['submission_id'] = $this->submissionId;
-        if (!$this->isPartial) {
+        if (!$this->isPartial && $this->dispatchSubmissionEvent) {
             $event = new FormSubmitted($this->form, $this->formData, $this->storedMeta);
             $event->submittedAt = $this->submittedAt;
             event($event);
@@ -463,7 +467,13 @@ class StoreFormSubmissionJob implements ShouldQueue
             return null; // Canonical name generation failed
         }
         $completeNewFilename = FileUploadPathService::getFileUploadPath($this->form->id, $movedFileName);
-        if (!Storage::move($fileNameInTmp, $completeNewFilename)) {
+        if ($this->preserveTemporaryFiles) {
+            // Keep the upload retryable until the enclosing collection transaction commits.
+            if (!Storage::copy($fileNameInTmp, $completeNewFilename)) {
+                throw new \RuntimeException('File storage failed.');
+            }
+            DB::afterCommit(fn () => Storage::delete($fileNameInTmp));
+        } elseif (!Storage::move($fileNameInTmp, $completeNewFilename)) {
             throw new \RuntimeException('File storage failed.');
         }
         return $movedFileName;

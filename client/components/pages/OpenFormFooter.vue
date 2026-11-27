@@ -165,6 +165,8 @@ const linkGroups = computed(() => [
       { label: "Enterprise", to: { name: "enterprise" } },
       { label: "Industry", to: { name: "industry" } },
       { label: "Templates", to: { name: "templates" } },
+      { label: "Website questionnaire", to: "/tools/website-design-questionnaire-generator" },
+      { label: "File collection link", to: "/tools/file-collection-link" },
     ],
   },
   {

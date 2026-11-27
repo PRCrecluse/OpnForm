@@ -92,6 +92,12 @@ Useful resources:
 - Webhook security: https://docs.opnform.com/api-reference/integrations/webhook-security
 - Zapier documentation: https://docs.opnform.com/api-reference/zapier/list-forms
 
+## Client Materials and Kickoff
+
+- [Website design questionnaire generator](/tools/website-design-questionnaire-generator.md)
+- [Private no-login file collection](/tools/file-collection-link.md)
+- [n8n kickoff workflow](/integrations/n8n.md)
+
 ## API
 
 OpnForm provides an API for developers who need to manage workspaces, forms, submissions, integrations, and workspace users programmatically.

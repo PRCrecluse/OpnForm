@@ -23,6 +23,7 @@ class FormListResource extends JsonResource
             'slug' => $this->slug,
             'title' => $this->title,
             'visibility' => $this->visibility,
+            'is_client_collection' => (bool) $this->client_collection_exists,
             'tags' => $this->tags,
             'views_count' => $this->views_count,
             'submissions_count' => $this->submissions_count,

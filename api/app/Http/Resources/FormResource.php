@@ -41,6 +41,7 @@ class FormResource extends JsonResource
                 'password' => $this->password,
                 'tags' => $this->tags,
                 'visibility' => $this->visibility,
+                'is_client_collection' => $this->visibility === 'draft' && $this->resource->isClientCollection(),
                 'removed_properties' => $this->removed_properties,
                 'last_edited_human' => $this->updated_at?->diffForHumans(),
                 'seo_meta' => $this->seo_meta,

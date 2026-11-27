@@ -249,6 +249,9 @@ abstract class AbstractIntegrationHandler
             $data['edit_link'] = SubmissionUrlService::buildEditUrl($form, $submissionData['submission_id']);
         }
 
+        if (isset($submissionMeta['kickoff_brief'])) {
+            $data['kickoff_brief'] = $submissionMeta['kickoff_brief'];
+        }
         $attribution = $submissionMeta['attribution'] ?? null;
         if (is_array($attribution) && !empty($attribution)) {
             $data['meta'] = ['attribution' => $attribution];

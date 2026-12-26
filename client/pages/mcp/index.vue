@@ -63,6 +63,9 @@
               class="justify-center rounded-xl px-5"
             />
           </div>
+          <NuxtLink to="#example" class="mt-4 inline-block text-sm font-medium text-blue-700 underline underline-offset-4 hover:text-blue-900">
+            See a draft created with MCP
+          </NuxtLink>
 
           <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-neutral-700">
             <li v-for="proof in heroProofs" :key="proof" class="flex items-center gap-2">
@@ -276,6 +279,28 @@
       </div>
     </section>
 
+    <section id="example" class="scroll-mt-20 border-b border-neutral-200 bg-white py-16 sm:py-20" aria-labelledby="mcp-example-title">
+      <div class="mx-auto grid max-w-7xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:px-12">
+        <div>
+          <h2 id="mcp-example-title" class="text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
+            A project inquiry form, built with MCP
+          </h2>
+          <p class="mt-4 leading-7 text-neutral-600">
+            OpnForm created this private draft through MCP with sample data. The preview shows the fields a visitor would fill in before you save or publish the form.
+          </p>
+          <blockquote class="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-4 leading-7 text-neutral-800">
+            Create a project inquiry form for my studio. Ask for a full name, a work email, and a short project summary.
+          </blockquote>
+          <ul class="mt-4 flex flex-wrap gap-2" aria-label="MCP tools used">
+            <li v-for="tool in draftTools" :key="tool">
+              <code class="rounded-md bg-blue-50 px-2 py-1 text-xs text-blue-800">{{ tool }}</code>
+            </li>
+          </ul>
+        </div>
+        <AgentWorkflowScreenshot :screenshot="draftScreenshot" class="[--opn-muted:var(--color-neutral-600)]" />
+      </div>
+    </section>
+
     <section class="bg-[#f7f9fc] py-16 sm:py-20 lg:py-24">
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div class="mx-auto max-w-3xl text-center">
@@ -466,6 +491,8 @@
 </template>
 
 <script setup>
+import AgentWorkflowScreenshot from "~/components/pages/AgentWorkflowScreenshot.vue"
+
 definePageMeta({
   layout: "default",
   middleware: ["root-redirect", "self-hosted"],
@@ -482,6 +509,13 @@ defineRouteRules({
 })
 
 const { isAuthenticated: authenticated } = useIsAuthenticated()
+const draftTools = ["create_form_draft", "preview_form_draft"]
+const draftScreenshot = {
+  label: "the private MCP draft",
+  src: "/img/pages/for-agents/mcp-form-draft.webp",
+  alt: "OpnForm’s private preview shows a Studio project inquiry form with full name, work email, and project summary fields.",
+  caption: "The private draft shown by the MCP preview tool.",
+}
 const isHydrated = ref(false)
 const heroPrompt =
   "Create a friendly event registration form. Ask for a name, email, dietary requirements, and one guest."

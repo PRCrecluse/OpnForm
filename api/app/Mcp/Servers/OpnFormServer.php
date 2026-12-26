@@ -20,6 +20,9 @@ use App\Mcp\Tools\PublishFormTool;
 use App\Mcp\Tools\TrashFormTool;
 use App\Mcp\Tools\ListSubmissionsTool;
 use App\Mcp\Tools\GetSubmissionTool;
+use App\Mcp\Tools\GetAgentFormIntegrationTool;
+use App\Mcp\Tools\GetAgentFormTestResultTool;
+use App\Mcp\Tools\CreateAgentPreviewFeedbackFormTool;
 use App\Mcp\Tools\GetSubmissionStatsTool;
 use App\Mcp\Tools\ExportSubmissionsTool;
 use App\Mcp\Tools\GetSubmissionExportTool;
@@ -61,6 +64,9 @@ class OpnFormServer extends Server
         TrashFormTool::class,
         ListSubmissionsTool::class,
         GetSubmissionTool::class,
+        GetAgentFormIntegrationTool::class,
+        GetAgentFormTestResultTool::class,
+        CreateAgentPreviewFeedbackFormTool::class,
         GetSubmissionStatsTool::class,
         ExportSubmissionsTool::class,
         GetSubmissionExportTool::class,

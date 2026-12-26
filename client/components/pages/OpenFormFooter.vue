@@ -188,6 +188,7 @@ const linkGroups = computed(() => [
   {
     title: "Developers",
     links: [
+      { label: "For Agents", to: { name: "for-agents" } },
       { label: "MCP for AI agents", to: { name: "mcp" } },
       { label: "Open-source", href: opnformConfig.links.github_url },
       { label: "Self-hosting", href: opnformConfig.links.self_hosting },

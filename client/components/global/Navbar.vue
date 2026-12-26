@@ -27,7 +27,7 @@
         </WorkspaceDropdown>
       </div>
 
-      <div class="hidden items-center md:flex">
+      <div class="hidden items-center lg:flex">
         <NuxtLink
           v-for="item in navigationItems"
           :key="item.label"
@@ -77,7 +77,7 @@
         <details
           v-if="navigationItems.length"
           ref="mobileNavigation"
-          class="relative md:hidden"
+          class="relative lg:hidden"
         >
           <summary
             aria-label="Open navigation menu"
@@ -150,7 +150,7 @@ const { data: form } = useForms().detail(formSlug.value, {
 })
 
 const navLinkClasses =
-  "min-h-10 items-center rounded-md px-2.5 text-sm text-(--opn-muted) transition-colors hover:bg-neutral-500/8 hover:text-(--opn-ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+  "min-h-10 items-center rounded-md px-2.5 text-sm text-(--opn-muted) transition-colors aria-[current=page]:bg-neutral-500/8 aria-[current=page]:text-(--opn-ink) hover:bg-neutral-500/8 hover:text-(--opn-ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
 
 const navigationItems = computed(() => {
   const items = []
@@ -160,6 +160,7 @@ const navigationItems = computed(() => {
   } else {
     if (!user.value) items.push({ label: "Features", to: { name: "index", hash: "#features" } })
     if (route.name !== "integrations") items.push({ label: "Integrations", to: { name: "integrations" } })
+    items.push({ label: "For Agents", to: { name: "for-agents" } })
     if (route.name !== "enterprise") items.push({ label: "Enterprise", to: { name: "enterprise" } })
     if (!user.value && route.name !== "ai-form-builder" && useFeatureFlag("ai_features")) {
       items.push({ label: "AI Form Builder", to: { name: "ai-form-builder" } })

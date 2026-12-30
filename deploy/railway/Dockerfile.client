@@ -13,7 +13,8 @@ COPY client/ ./
 ARG RAILWAY_GIT_COMMIT_SHA
 ARG SOURCE_COMMIT
 ENV NODE_ENV=production NUXT_TELEMETRY_DISABLED=1 NODE_OPTIONS="--max-old-space-size=4096 --import=/app/scripts/nitro-runtime-env.mjs" NUXT_BUILD_CONCURRENCY=1
-RUN printf '{"revision":"%s"}\n' "${SOURCE_COMMIT:-${RAILWAY_GIT_COMMIT_SHA:-local}}" > public/release.json \
+RUN node scripts/check-json-ld.mjs \
+ && printf '{"revision":"%s"}\n' "${RAILWAY_GIT_COMMIT_SHA:-${SOURCE_COMMIT:-local}}" > public/release.json \
  && npm run build
 
 FROM node:24.22.1-bookworm-slim AS production

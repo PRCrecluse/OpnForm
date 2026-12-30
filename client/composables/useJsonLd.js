@@ -1,7 +1,11 @@
 import { toValue } from "vue"
 
-export function serializeJsonLd(schema) {
-  return JSON.stringify(schema)
+export function serializeJsonLd(schema, origin = "") {
+  // Only relocate IDs and links that describe pages on this instance.
+  return JSON.stringify(schema, (key, value) => {
+    if (!origin || typeof value !== "string" || !["@id", "url", "item"].includes(key)) return value
+    return value.replace(/^https:\/\/opnform\.com(?=\/(?:#|$|integrations(?:[\/#]|$))|$)/, () => origin)
+  })
     .replace(/</g, "\\u003C")
     .replace(/>/g, "\\u003E")
     .replace(/&/g, "\\u0026")
@@ -10,6 +14,16 @@ export function serializeJsonLd(schema) {
 }
 
 export function useJsonLd(key, schema) {
+  // Capture config during Vue setup. Head rendering can run after Nuxt releases its context.
+  const configured = useRuntimeConfig().public.appUrl
+  let origin = ""
+  if (/^https?:\/\//i.test(configured)) {
+    try {
+      origin = new URL(configured).origin
+    } catch {
+      // Ignore malformed origins without breaking page rendering.
+    }
+  }
   return useHead(() => {
     const value = toValue(schema)
     const schemas = (Array.isArray(value) ? value : [value]).filter(Boolean)
@@ -22,7 +36,7 @@ export function useJsonLd(key, schema) {
       script: schemas.map((item, index) => ({
         key: schemas.length === 1 ? key : `${key}-${index}`,
         type: "application/ld+json",
-        textContent: serializeJsonLd(item),
+        textContent: serializeJsonLd(item, origin),
       })),
     }
   })

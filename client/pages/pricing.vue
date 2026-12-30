@@ -765,7 +765,7 @@ definePageMeta({
 useOpnSeoMeta({
   title: "Pricing",
   description:
-    "All of our core features are free, and there is no quantity limit. You can also created more advanced and customized forms with OpnForms Pro.",
+    "Compare OpnForm plans and features. Check the billing period and checkout availability for each plan.",
 })
 
 const { openSubscriptionModal } = useAppModals()

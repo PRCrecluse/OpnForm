@@ -67,6 +67,10 @@ const { data: allTemplates, isLoading: loading } = list()
 
 const type = computed(() => typesMap.get(route.params.slug))
 
+if (!type.value) {
+  throw createError({ statusCode: 404, statusMessage: "Template category not found" })
+}
+
 // Computed
 const templates = computed(() => {
   if (!allTemplates.value) return []

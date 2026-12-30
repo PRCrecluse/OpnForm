@@ -77,6 +77,12 @@
           class="text-center mt-4"
         >
           No templates found.
+          <NuxtLink
+            v-if="isPublicCatalog"
+            :to="{ name: authenticated ? 'forms-create' : 'forms-create-guest' }"
+            :prefetch="false"
+            class="underline"
+          >Create a blank form</NuxtLink>
         </p>
         <div
           v-else
@@ -181,6 +187,10 @@ import { useFuse } from '@vueuse/integrations/useFuse'
 import SingleTemplate from "./SingleTemplate.vue"
 import { refDebounced } from "@vueuse/core"
 import { useTemplateMeta } from "~/composables/data/useTemplateMeta"
+
+const route = useRoute()
+const { isAuthenticated: authenticated } = useIsAuthenticated()
+const isPublicCatalog = computed(() => ['templates', 'templates-types-slug', 'templates-industries-slug'].includes(route.name))
 
 const props = defineProps({
   templates: {

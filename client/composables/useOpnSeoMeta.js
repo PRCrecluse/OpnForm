@@ -1,6 +1,8 @@
 import { useSubdomainRedirect } from '~/composables/useSubdomainRedirect'
 
 const nonIndexablePathPatterns = [
+  /^\/agent-drafts(?:\/|$)/,
+  /^\/mcp\/authorize(?:\/|$)/,
   /^\/admin(?:\/|$)/,
   /^\/forms\/create(?:\/|$)/,
   /^\/forms\/[^/]+\/(?:edit|pdf-editor|show)(?:\/|$)/,

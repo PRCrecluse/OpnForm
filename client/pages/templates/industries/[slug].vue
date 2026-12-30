@@ -66,6 +66,10 @@ const { data: allTemplates, isLoading: loading } = list()
 
 const industry = computed(() => industriesMap.get(route.params.slug))
 
+if (!industry.value) {
+  throw createError({ statusCode: 404, statusMessage: "Template category not found" })
+}
+
 // Computed
 const templates = computed(() => {
   if (!allTemplates.value) return []

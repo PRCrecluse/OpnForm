@@ -10,6 +10,7 @@ const isSelfHostedBuild = process.env.SELF_HOSTED === 'true'
 
 export default {
   exclude: [
+    /^\/(?:admin|agent-drafts|login|register|password|home|redirect|forms\/create|mcp\/authorize)(?:\/|$)/,
     '/subscriptions/**',
     '/templates/my-templates',
     '/setup',

@@ -122,9 +122,7 @@
       </div>
     </section>
 
-    <section class="px-8 lg:px-12 py-14 sm:py-28 bg-white">
-      <TemplatesSlider class="max-w-266 mx-auto" />
-    </section>
+    <TemplatesSlider class="max-w-266 mx-auto px-8 lg:px-12 py-14 sm:py-28 bg-white" />
 
     <section class="bg-white">
       <div class="px-8 lg:px-12">

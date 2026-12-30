@@ -3,6 +3,9 @@ const WEBSITE_ID = "/#website"
 const SOFTWARE_ID = "/#software"
 
 function getBaseUrl() {
+  // Read the configured canonical origin per request. Never use a global request-specific URL.
+  const configured = typeof useRuntimeConfig === "function" ? useRuntimeConfig().public.appUrl : ""
+  if (/^https?:\/\//i.test(configured)) return new URL(configured).origin
   return DEFAULT_SITE_URL
 }
 

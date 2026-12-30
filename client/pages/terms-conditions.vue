@@ -6,7 +6,7 @@
           Terms & Conditions
         </h1>
         <NotionPage
-          :block-map="page.blocks"
+          :block-map="policyBlocks"
           :loading="loading"
         />
       </div>
@@ -20,6 +20,7 @@ definePageMeta({
   middleware: ["self-hosted"]
 })
 useOpnSeoMeta({
+  description: "Review the terms for using OpnForm, including licensing, restrictions and refund policies.",
   title: "Terms & Conditions",
 })
 defineRouteRules({
@@ -31,4 +32,13 @@ const notionCmsStore = useNotionCmsStore()
 const loading = computed(() => notionCmsStore.loading)
 await notionCmsStore.loadPage(pageId)
 const page = notionCmsStore.getPage(pageId)
+// The page already has a title. Preserve imported text and leave the shared store untouched.
+const policyBlocks = computed(() => {
+  const levels = { header: 'sub_header', sub_header: 'sub_sub_header' }
+  const blocks = page?.blocks?.data ?? page?.blocks ?? {}
+  return Object.fromEntries(Object.entries(blocks).map(([key, block]) => {
+    const type = levels[block?.value?.type]
+    return [key, type ? { ...block, value: { ...block.value, type } } : block]
+  }))
+})
 </script>

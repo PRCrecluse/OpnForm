@@ -54,7 +54,8 @@
       v-if="template === null || !template"
       class="text-center my-4"
     >
-      We could not find this template.
+      This template is unavailable.
+      <NuxtLink to="/templates" class="underline">Browse form templates</NuxtLink>
     </p>
     <template v-else>
       <section class="pt-12 bg-neutral-50 sm:pt-16 border-b pb-[250px] relative">
@@ -303,12 +304,22 @@ import { handleDarkMode, useDarkMode } from "~/lib/forms/public-page.js"
 const route = useRoute()
 const { detail, list } = useTemplates()
 
-const { data: template, suspense: templateSuspense } = detail(route.params.slug)
+const { data: template, error: loadError, suspense: templateSuspense } = detail(route.params.slug)
 const { data: allTemplates } = list()
 
 // Handle SSR suspense to prevent flash of error message
 if (import.meta.server) {
+  const event = useRequestEvent()
   await templateSuspense()
+  if (event && !template.value) {
+    const error = loadError.value
+    const status = Number(error?.response?.status ?? error?.statusCode ?? error?.status)
+    const missing = status === 404 || (!error && (template.value === null || template.value === ''))
+    // A temporary API failure does not mean the template has been removed.
+    event.node.res.statusCode = missing ? 404 : 503
+    event.node.res.setHeader("Cache-Control", "no-store")
+    event.node.res.setHeader("X-Robots-Tag", "noindex")
+  }
 }
 
 const form = computed(() => {
@@ -379,12 +390,11 @@ const copyTemplateUrl = () => {
   useAlert().success("URL copied to clipboard!")
 }
 
-useOpnSeoMeta(
-  computed(() => ({
-    title: template.value?.name,
-    description: template.value?.short_description,
-  })),
-)
+useOpnSeoMeta({
+  title: () => template.value?.name || 'Template unavailable',
+  description: () => template.value?.short_description || 'Browse the form template directory to find another template.',
+  robots: () => template.value ? undefined : 'noindex',
+})
 </script>
 
 <style>

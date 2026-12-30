@@ -92,6 +92,16 @@ useOpnSeoMeta({
     : "Build beautiful online forms with OpnForm. Create forms, surveys, and workflows for free, collect unlimited responses, and keep control of your data.",
   robots: () => isSelfHosted.value ? 'noindex, nofollow' : null,
 })
+useJsonLd('opn-site', computed(() => {
+  if (isSelfHosted.value) return null
+  const url = resolveSchemaUrl('/')
+  return buildSchemaGraph([
+    { '@type': 'WebSite', '@id': url + '#website', name: 'OpnForm', url },
+    { '@type': 'WebApplication', '@id': url + '#software', name: 'OpnForm', url,
+      applicationCategory: 'BusinessApplication' },
+    buildWebPageSchema({ name: 'OpnForm', path: '/' }),
+  ])
+}))
 </script>
 
 <style scoped>

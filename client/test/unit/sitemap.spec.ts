@@ -99,3 +99,22 @@ describe('runtime sitemap policy for published images', () => {
     expect(context.urls).toBe(urls)
   })
 })
+
+describe('public sitemap boundaries', () => {
+  it('keeps private workflows out of the public URL set', async () => {
+    vi.stubEnv('SELF_HOSTED', 'false')
+    vi.stubEnv('NUXT_PUBLIC_SELF_HOSTED', 'false')
+    vi.resetModules()
+    const { default: sitemap } = await import('../../sitemap.js')
+    const { createFilter } = await import('nuxtseo-shared/utils')
+    const include = createFilter({ exclude: sitemap.exclude })
+    for (const path of ['/admin', '/login', '/home', '/register', '/mcp/authorize', '/password/email',
+      '/agent-drafts/preview', '/agent-drafts/edit', '/forms/create', '/forms/create/guest',
+      '/redirect/checkout', '/redirect/billing-portal']) {
+      expect(include(path), path).toBe(false)
+    }
+    for (const path of ['/', '/mcp', '/templates', '/integrations/email', '/pricing']) {
+      expect(include(path), path).toBe(true)
+    }
+  })
+})
